@@ -4,17 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F6E67">
-<meta name="description" content="Ferramenta de apoio matemático para estimar redução de volume e concentração de células CD34+ em processamento de medula óssea.">
-<title>CD34+ Calculadora</title>
+<meta name="description" content="Apoio matemático para processamento de células progenitoras hematopoéticas: peso/volume, concentração celular, dose CD34+/kg, recuperação e criopreservação.">
+<title>CD34+ Calculadora v2</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <div class="app">
-
   <header class="app-header">
     <div class="header-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -24,110 +22,159 @@
     </div>
     <div class="header-text">
       <h1>Calculadora CD34+</h1>
-      <p>Processamento e redução de volume</p>
+      <p id="subtitle">Peso e volume da bolsa</p>
     </div>
+    <span class="version">v2</span>
   </header>
 
+  <nav class="tabs" role="tablist" aria-label="Módulos de cálculo">
+    <button class="tab active" role="tab" data-tab="peso" data-subtitle="Peso e volume da bolsa">Peso/Volume</button>
+    <button class="tab" role="tab" data-tab="concentracao" data-subtitle="Ajuste de concentração celular">Concentração</button>
+    <button class="tab" role="tab" data-tab="dose" data-subtitle="Dose de CD34+ por kg">Dose CD34+</button>
+    <button class="tab" role="tab" data-tab="recuperacao" data-subtitle="Recuperação pós-processamento">Recuperação</button>
+    <button class="tab" role="tab" data-tab="crio" data-subtitle="Criopreservação 1:1">Criopreservação</button>
+  </nav>
+
   <main>
-
-    <section class="card" aria-labelledby="form-title">
-      <h2 id="form-title" class="card-title">Dados de entrada</h2>
-
-      <div class="field">
-        <label for="volumeInicial">Volume inicial</label>
-        <div class="input-wrap">
-          <input
-            type="text"
-            inputmode="decimal"
-            id="volumeInicial"
-            placeholder="Ex.: 100"
-            aria-describedby="volumeInicial-unit">
-          <span class="unit" id="volumeInicial-unit">mL</span>
+    <section class="panel active" id="panel-peso">
+      <div class="card">
+        <h2 class="card-title">Volume a partir do peso</h2>
+        <div class="field">
+          <label for="pesoTipo">Tipo de coleta</label>
+          <select id="pesoTipo">
+            <option value="1.050">Aférese — densidade 1,050 g/mL</option>
+            <option value="1.057">Medula óssea — densidade 1,057 g/mL</option>
+          </select>
         </div>
-      </div>
-
-      <div class="field">
-        <label for="concInicial">Concentração inicial de CD34+</label>
-        <div class="input-wrap">
-          <input
-            type="text"
-            inputmode="numeric"
-            id="concInicial"
-            placeholder="Ex.: 200.000"
-            aria-describedby="concInicial-unit">
-          <span class="unit" id="concInicial-unit">células/µL</span>
+        <div class="field">
+          <label for="pesoBruto">Peso bruto da bolsa</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="pesoBruto" placeholder="Ex.: 380"><span class="unit">g</span></div>
         </div>
-      </div>
-
-      <div class="field">
-        <label for="concDesejada">Concentração desejada</label>
-        <div class="input-wrap">
-          <input
-            type="text"
-            inputmode="numeric"
-            id="concDesejada"
-            value="400.000"
-            aria-describedby="concDesejada-unit concDesejada-hint">
-          <span class="unit" id="concDesejada-unit">células/µL</span>
+        <div class="field">
+          <label for="pesoTara">Tara (bolsa/kit)</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="pesoTara" value="40"><span class="unit">g</span></div>
+          <p class="hint">Padrão do protocolo: 40 g. Altere só se a tara real for outra.</p>
         </div>
-        <p class="hint" id="concDesejada-hint">Valor padrão do serviço. Qualquer alteração deve seguir o protocolo validado.</p>
-      </div>
-
-      <div id="errorBox" class="error-box" role="alert" hidden></div>
-
-      <button id="calcularBtn" class="btn-primary" type="button">CALCULAR</button>
-    </section>
-
-    <section id="resultSection" class="card result-card" hidden aria-labelledby="result-title">
-      <h2 id="result-title" class="card-title">Resultado</h2>
-
-      <div id="alertBox" class="alert-box" hidden></div>
-
-      <div class="result-grid">
-        <div class="result-item">
-          <span class="result-label">Volume final calculado</span>
-          <span class="result-value" id="resVolumeFinal">—</span>
+        <div class="field">
+          <label for="pesoVolumeAlvo">Volume-alvo (opcional, p/ peso na balança)</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="pesoVolumeAlvo" placeholder="Ex.: 172,6"><span class="unit">mL</span></div>
         </div>
-        <div class="result-item">
-          <span class="result-label">Volume estimado a retirar</span>
-          <span class="result-value" id="resVolumeRetirar">—</span>
-        </div>
-        <div class="result-item">
-          <span class="result-label">Concentração final desejada</span>
-          <span class="result-value" id="resConcFinal">—</span>
-        </div>
+        <div class="error-box" id="erro-peso" role="alert" hidden></div>
+        <button class="btn-primary" data-calc="peso" type="button">CALCULAR</button>
+        <div class="result" id="resultado-peso" hidden></div>
       </div>
     </section>
 
-    <section id="detailsSection" class="card" hidden aria-labelledby="details-title">
-      <h2 id="details-title" class="card-title">Detalhes do cálculo</h2>
-      <p class="formula-label">Fórmula utilizada</p>
-      <p class="formula">V2 = (V1 × C1) ÷ C2</p>
-      <div class="calc-steps" id="calcSteps"></div>
+    <section class="panel" id="panel-concentracao">
+      <div class="card">
+        <h2 class="card-title">Ajuste de concentração celular</h2>
+        <p class="hint">Concentração celular total (leucograma), não concentração de CD34+.</p>
+        <div class="field">
+          <label for="concVolume">Volume inicial</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="concVolume" placeholder="Ex.: 324"><span class="unit">mL</span></div>
+        </div>
+        <div class="field">
+          <label for="concInicial">Concentração celular inicial</label>
+          <div class="input-wrap"><input type="text" inputmode="numeric" id="concInicial" placeholder="Ex.: 213.040"><span class="unit">células/µL</span></div>
+        </div>
+        <div class="field">
+          <label for="concAlvo">Concentração pretendida</label>
+          <div class="input-wrap"><input type="text" inputmode="numeric" id="concAlvo" value="400.000"><span class="unit">células/µL</span></div>
+          <p class="hint">Até 400.000/µL antes do crioprotetor; após a mistura 1:1, 200.000/µL.</p>
+        </div>
+        <div class="error-box" id="erro-concentracao" role="alert" hidden></div>
+        <button class="btn-primary" data-calc="concentracao" type="button">CALCULAR</button>
+        <div class="result" id="resultado-concentracao" hidden></div>
+      </div>
     </section>
 
-    <section id="conferenceSection" class="card" hidden aria-labelledby="conf-title">
-      <h2 id="conf-title" class="card-title">Conferência matemática</h2>
-      <div class="conference" id="conferenceBody"></div>
+    <section class="panel" id="panel-dose">
+      <div class="card">
+        <h2 class="card-title">Dose de CD34+ por kg</h2>
+        <div class="field">
+          <label for="doseVolume">Volume do buffy-coat / produto</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="doseVolume" placeholder="Ex.: 326"><span class="unit">mL</span></div>
+        </div>
+        <div class="field">
+          <label for="doseConc">Concentração celular total</label>
+          <div class="input-wrap"><input type="text" inputmode="numeric" id="doseConc" placeholder="Ex.: 150.000"><span class="unit">células/µL</span></div>
+        </div>
+        <div class="field">
+          <label for="dosePercent">CD34+ (citometria)</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="dosePercent" placeholder="Ex.: 0,99"><span class="unit">%</span></div>
+        </div>
+        <div class="field">
+          <label for="dosePeso">Peso do paciente / receptor</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="dosePeso" placeholder="Ex.: 114"><span class="unit">kg</span></div>
+        </div>
+        <div class="field">
+          <label for="doseViabilidade">Viabilidade (opcional)</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="doseViabilidade" placeholder="Ex.: 95"><span class="unit">%</span></div>
+          <p class="hint">Preencha só se o %CD34+ ainda não for de células viáveis.</p>
+        </div>
+        <div class="error-box" id="erro-dose" role="alert" hidden></div>
+        <button class="btn-primary" data-calc="dose" type="button">CALCULAR DOSE</button>
+        <div class="result" id="resultado-dose" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-recuperacao">
+      <div class="card">
+        <h2 class="card-title">Recuperação pós-processamento</h2>
+        <h3 class="group-title">Antes</h3>
+        <div class="field">
+          <label for="recVolAntes">Volume antes</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="recVolAntes" placeholder="Ex.: 324"><span class="unit">mL</span></div>
+        </div>
+        <div class="field">
+          <label for="recConcAntes">Concentração celular antes</label>
+          <div class="input-wrap"><input type="text" inputmode="numeric" id="recConcAntes" placeholder="Ex.: 213.040"><span class="unit">células/µL</span></div>
+        </div>
+        <div class="field">
+          <label for="recPercentAntes">CD34+ antes (opcional)</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="recPercentAntes" placeholder="Ex.: 0,99"><span class="unit">%</span></div>
+        </div>
+        <h3 class="group-title">Depois</h3>
+        <div class="field">
+          <label for="recVolDepois">Volume depois</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="recVolDepois" placeholder="Ex.: 172,6"><span class="unit">mL</span></div>
+        </div>
+        <div class="field">
+          <label for="recConcDepois">Concentração celular depois</label>
+          <div class="input-wrap"><input type="text" inputmode="numeric" id="recConcDepois" placeholder="Ex.: 400.000"><span class="unit">células/µL</span></div>
+        </div>
+        <div class="field">
+          <label for="recPercentDepois">CD34+ depois (opcional)</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="recPercentDepois" placeholder="Ex.: 0,99"><span class="unit">%</span></div>
+        </div>
+        <div class="error-box" id="erro-recuperacao" role="alert" hidden></div>
+        <button class="btn-primary" data-calc="recuperacao" type="button">CALCULAR RECUPERAÇÃO</button>
+        <div class="result" id="resultado-recuperacao" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-crio">
+      <div class="card">
+        <h2 class="card-title">Criopreservação 1:1</h2>
+        <div class="field">
+          <label for="crioVolume">Volume do produto a criopreservar</label>
+          <div class="input-wrap"><input type="text" inputmode="decimal" id="crioVolume" placeholder="Ex.: 190"><span class="unit">mL</span></div>
+          <p class="hint">Mesmo volume de solução crioprotetora. Bolsas de até 100 mL (50 + 50), até 3 por canister.</p>
+        </div>
+        <div class="error-box" id="erro-crio" role="alert" hidden></div>
+        <button class="btn-primary" data-calc="crio" type="button">CALCULAR</button>
+        <div class="result" id="resultado-crio" hidden></div>
+      </div>
     </section>
 
     <section class="card disclaimer-card">
-      <p class="disclaimer">
-        ⚠️ Esta ferramenta é um apoio matemático para testes e aprendizado. Ela assume conservação teórica
-        do número de células (V1 × C1 = V2 × C2) e não considera possíveis perdas ou recuperação de CD34+
-        durante o processamento real. Não substitui protocolo institucional, controle de qualidade ou
-        avaliação do responsável técnico.
-      </p>
+      <p class="disclaimer">⚠️ Apoio matemático para conferência. Assume conservação teórica de células onde indicado e não considera perdas reais de processamento. Não substitui o protocolo validado do serviço, o controle de qualidade nem a avaliação do responsável técnico. Nenhum dado digitado sai deste aparelho.</p>
     </section>
-
   </main>
 
-  <footer class="app-footer">
-    <p>CD34+ Calculadora · uso interno para apoio ao cálculo</p>
-  </footer>
-
+  <footer class="app-footer"><p>CD34+ Calculadora v2 · apoio ao cálculo</p></footer>
 </div>
-
+<script src="calc.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
